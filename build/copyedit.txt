@@ -407,3 +407,22 @@ assert t.count(_mg)==1
 t=t.replace(_mg,'<a href="#give">Give</a>\n  <div class="m-social" role="group" aria-label="Follow Prairie Valley Church">'+''.join(_icon(*x) for x in _soc)+'</div>\n  <span class="msub">',1)
 t=t.replace('</style>','.links .hdr-social{display:none;margin-left:10px;align-items:center;gap:2px;}\n.links .hdr-social a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:50%;color:var(--fg);}\n.links .hdr-social a::after{display:none;}\n.links .hdr-social a:hover,.links .hdr-social a:focus-visible{background:rgba(127,127,127,.22);}\n@media (min-width:1180px){.links .hdr-social{display:inline-flex;}}\n.mobile-nav .m-social{display:flex;gap:12px;padding:22px 40px 0;}\n.mobile-nav .m-social a{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:50%;}\n</style>',1)
 t=t.replace('</style>','.mobile-nav{justify-content:flex-start;padding-top:96px;padding-bottom:40px;overflow-y:auto;-webkit-overflow-scrolling:touch;}\n</style>',1)
+
+# --- connection card (Planning Center form 633142): menu link, contact button, footer link ---
+_CARD='https://pvbchurch.churchcenter.com/people/forms/633142'
+o='<a href="#about">About</a>'
+assert t.count(o)==2,t.count(o)
+t=t.replace(o,o+'\n<a href="#contact">Connect</a>')
+o='<span class="kicker">Visit &amp; contact</span>'
+assert t.count(o)==1
+t=t.replace(o,'<span class="kicker">Connect with us</span>')
+o='Questions before you visit? Give us a call, or start with our New Here page.</p>'
+assert t.count(o)==1
+t=t.replace(o,'Questions before you visit? Give us a call, or start with our New Here page.</p><p style="margin:14px 0 0;line-height:1.75;max-width:52ch;color:#EAEBFA">Want to connect, ask about baptism or membership, or share a prayer request? Fill out a connection card.</p>')
+o='<a class="btn solid" href="https://pvbchurch.churchcenter.com/pages/im-new" target="_blank" rel="noopener">I\'m new here'
+assert t.count(o)==1
+t=t.replace(o,'<a class="btn solid" href="'+_CARD+'" target="_blank" rel="noopener">Fill out a connection card <span class="arrow" aria-hidden="true">&rarr;</span></a>\n            <a class="btn" href="https://pvbchurch.churchcenter.com/pages/im-new" target="_blank" rel="noopener">I\'m new here')
+o='<a class="flink" href="#give">Give</a></div>'
+assert t.count(o)==1
+t=t.replace(o,'<a class="flink" href="'+_CARD+'" target="_blank" rel="noopener">Connection card</a>'+o)
+t=t.replace('</style>','nav.links a{white-space:nowrap;}\n@media (min-width:961px) and (max-width:1100px){nav.links{gap:0;}nav.links a{padding-inline:8px;}nav.links a::after{left:8px;right:8px;}}\n</style>',1)
