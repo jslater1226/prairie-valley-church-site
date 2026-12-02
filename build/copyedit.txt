@@ -412,7 +412,7 @@ t=t.replace('</style>','.mobile-nav{justify-content:flex-start;padding-top:96px;
 _CARD='https://pvbchurch.churchcenter.com/people/forms/633142'
 o='<a href="#about">About</a>'
 assert t.count(o)==2,t.count(o)
-t=t.replace(o,o+'\n<a href="#contact">Connect</a>')
+t=t.replace(o,o+'\n<a href="'+_CARD+'" target="_blank" rel="noopener">Connect</a>')
 o='<span class="kicker">Visit &amp; contact</span>'
 assert t.count(o)==1
 t=t.replace(o,'<span class="kicker">Connect with us</span>')
@@ -425,4 +425,10 @@ t=t.replace(o,'<a class="btn solid" href="'+_CARD+'" target="_blank" rel="noopen
 o='<a class="flink" href="#give">Give</a></div>'
 assert t.count(o)==1
 t=t.replace(o,'<a class="flink" href="'+_CARD+'" target="_blank" rel="noopener">Connection card</a>'+o)
+# --- header Give link goes straight to the Zeffy giving form (desktop + mobile menu); footer link unchanged ---
+_GIVE='https://www.zeffy.com/en-US/donation-form/generous-giving'
+for _o,_n in (('<a href="#give" class="give-link">Give</a>','<a href="'+_GIVE+'" class="give-link" target="_blank" rel="noopener">Give</a>'),
+              ('<a href="#give">Give</a>\n  <div class="m-social"','<a href="'+_GIVE+'" target="_blank" rel="noopener">Give</a>\n  <div class="m-social"')):
+    assert t.count(_o)==1,_o
+    t=t.replace(_o,_n)
 t=t.replace('</style>','nav.links a{white-space:nowrap;}\n@media (min-width:961px) and (max-width:1100px){nav.links{gap:0;}nav.links a{padding-inline:8px;}nav.links a::after{left:8px;right:8px;}}\n</style>',1)
