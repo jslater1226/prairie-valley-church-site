@@ -1,32 +1,33 @@
 R=[
+("Verse by verse, week by week","Straight from the Bible, week by week"),
 ("We're a thriving rural church with a modern feel. We love Jesus, and we love people. Whether you're new to church or have been following Jesus for years, there's a place for you here.",
  "We're a rural church with a modern feel. We love Jesus, and we love people. Whether you're brand new to church or have followed Jesus for years, there's a place for you here."),
 ("No pressure and no dress code. Here's what a Sunday morning at Prairie Valley looks like.",
- "Not sure what to expect? Here's what a Sunday morning looks like at Prairie Valley."),
+ "Here's what a Sunday morning looks like at Prairie Valley."),
 ("Our service starts at 10:45 AM with gospel-centered music, a mix of hymns and contemporary songs, and biblical teaching.",
- "We start at 10:45 AM. We sing together, some hymns and some newer songs, and then we open the Bible."),
+ "We start with singing, a mix of hymns and newer songs. Then we open the Bible together."),
 ("The teaching comes straight from the Bible, usually verse by verse through whole books.",
- "We go verse by verse through whole books of the Bible, so you hear all of it, not just the favorites."),
+ "Most of the time we go through a book one verse at a time, so you hear the whole text and not just the familiar passages. Now and then we do a shorter topical series."),
 ("Kids join us for the first part of the service and sing with us. After a short children's sermon, kids through 5th grade can head to Children's Church.",
  "Kids start the service with us and sing along. After a short children's message, kids through 5th grade head to Children's Church."),
 ("Prefer to keep your child with you for the whole service? That's totally fine.",
- "Want to keep your kids with you the whole time? That's totally fine."),
+ "Want to keep your kids with you the whole time? That's totally fine. Children's check-in is in the Children's building, the white building all the way to the right of the parking lot."),
 ("Wear what's comfortable. Some folks dress up, most come casual. You'll fit in either way.",
  "Wear what's comfortable. Some folks dress up, most come casual, and you'll fit right in either way."),
 ("We serve a light breakfast every Sunday morning, from donuts to homemade breakfast items. Come feed your belly and your soul.",
- "There's a light breakfast every Sunday morning, anything from donuts to homemade breakfast items. Come feed your belly and your soul."),
+ "Breakfast starts at 10:20 every Sunday morning, a light spread from donuts to homemade dishes. Come hungry."),
 ("<strong>Visiting with kids?</strong> Fill out the guest registration form ahead of time and check-in will be quick and simple when you arrive.",
  "<strong>Coming on Sunday?</strong> Tell us who's coming and check-in will be quick when you arrive."),
 ("Guest registration <span class=\"arrow\"","Let us know you're coming <span class=\"arrow\""),
 ("We preach straight through books of the Bible so Scripture, not us, sets the agenda. Watch or listen to any message, any time.",
- "We preach straight through books of the Bible, so Scripture sets the agenda and not us. Missed a Sunday? The whole service is online."),
+ "Most of our preaching goes straight through a book of the Bible, with an occasional topical series. Either way, Scripture sets the agenda, not us."),
 ("<h3>Every Sunday's sermon, online</h3>","<h3>Catch up on a Sunday</h3>"),
 ("Video and audio of each week's message are posted after the service. Missed a Sunday? Catch up here.",
  "We stream every Sunday service live on YouTube. The recording stays up, so you can catch up any time."),
 ("We've recently been through Romans, Psalms, Ephesians, and the Gospels of Luke and John, plus a short series on the basics of what we believe.",
  "We've preached through Romans, Psalms, and Ephesians. This Advent, we're walking through the book of Ruth."),
 ("Real community happens between Sundays too. Here's what's going on through the week.",
- "Church isn't just Sunday morning. Here's what goes on through the week."),
+ "Church isn't just Sunday morning. Here's what's happening through the week."),
 ("Kids join the service for singing and a short children's message, then head to Children's Church (through 5th grade) while the sermon continues.",
  "Kids sing with us and hear a short children's message, then head to Children's Church (through 5th grade) while the sermon goes on."),
 ("A midweek gathering for kids and students to dig into the Bible, build friendships, and have fun. Bible study for all ages happens the same night.",
@@ -40,13 +41,13 @@ R=[
 ("Special events and schedule changes are always on the full calendar",
  "Special events and changes always show up on the full calendar"),
 ("Prairie Valley Church is a church for the entire community in Campbell, Texas. We believe the Bible is God's Word and that the gospel of Jesus Christ is for everyone, so we preach it plainly and welcome anyone who wants to hear it.",
- "Prairie Valley Church is a church for the entire community in Campbell, Texas. We believe the Bible is God's Word, and the gospel of Jesus is for everyone. So we preach it plainly. Anyone who wants to hear it is welcome here."),
+ "Prairie Valley Church serves Campbell and the surrounding community. We believe the Bible is God's Word and that the gospel of Jesus is for everyone, so we preach the gospel plainly and welcome anyone who wants to hear it."),
 ("Your gift supports a welcoming place for worship, prayer, and spiritual growth: weekly services, Bible studies, youth ministry, and outreach to neighbors in need. You can give one time or set up a weekly, bi-weekly or monthly gift, and you'll receive a tax receipt.",
- "Your giving pays for what we do together: worship, Bible studies, youth ministry, and caring for neighbors in need. Give once, or set up a weekly, bi-weekly, or monthly gift. You'll get a tax receipt."),
+ "Your giving pays for what we do together: worship, Bible studies, youth ministry, and caring for neighbors in need. Give once, or set up a weekly, every-other-week, or monthly gift. You'll get a tax receipt."),
 ("You can also give in person during Sunday worship, or mail a check to:",
  "You can also give in person on Sunday, or mail a check to:"),
 ("Come worship with us, hear the Word preached, and connect with a community that cares. If you have questions before you visit, call us or see our New Here page.",
- "Come worship with us, hear the Word, and get to know some people who'll be glad you came. Questions before you visit? Give us a call, or start with our New Here page."),
+ "Come worship with us, hear the Word, and get to know some people who'll be glad you came. Questions before you visit? Give us a call, or start with our new-visitor page."),
 ]
 for o,n in R:
     assert t.count(o)==1,(t.count(o),o[:60])
@@ -99,15 +100,15 @@ assert t.count(o)==1
 t=t.replace(o,'<div><b>Every Sunday</b><span>Adult Sunday School at 9:30 AM, taught by Tom&nbsp;Stanley<br>Worship at 10:45 AM</span></div>')
 o='<div><b>Everything else</b>'
 assert t.count(o)==1
-t=t.replace(o,"<div><b>First Sunday of every month</b><span>We observe the Lord's Supper every month, during worship</span></div>\n        <div class=\"wide\"><b>Everything else</b>")
+t=t.replace(o,"<div><b>First Sunday of every month</b><span>We take the Lord's Supper together during worship</span></div>\n        <div class=\"wide\"><b>Everything else</b>")
 t=t.replace('</style>','.rhythm .wide{grid-column:1/-1;}\n</style>',1)
 t=t.replace('<div class="when">Regularly</div><div><h3>The Lord\'s Supper</h3>','<div class="when">First Sunday of every month</div><div><h3>The Lord\'s Supper</h3>')
 o='<span class="sub">Bible study for all ages</span>'
 assert t.count(o)==1
-t=t.replace(o,'<span class="sub">Adult Bible study, kids and students</span>')
+t=t.replace(o,'<span class="sub">Dinner at 6:00, classes for all ages</span>')
 o='Kids, students and Bible study, '
 assert t.count(o)==2
-t=t.replace(o,'Adult Bible study, kids and students, ')
+t=t.replace(o,'Dinner at 6:00 PM<br>Adult Bible study, kids and students, ')
 o='<div class="min-row"><div class="when">Mondays'
 assert t.count(o)==1
 t=t.replace(o,'<div class="min-row"><div class="when">Wednesdays &middot; {{WED_TIME}}</div><div><h3>Wednesday Night Adult Bible Study</h3><p>Adults open the Bible together in a class taught by Pastor Josh, while kids and students meet in their own groups.</p></div></div>\n        '+o)
@@ -416,9 +417,9 @@ t=t.replace(o,o+'\n<a href="'+_CARD+'" target="_blank" rel="noopener">Connect</a
 o='<span class="kicker">Visit &amp; contact</span>'
 assert t.count(o)==1
 t=t.replace(o,'<span class="kicker">Connect with us</span>')
-o='Questions before you visit? Give us a call, or start with our New Here page.</p>'
+o='Questions before you visit? Give us a call, or start with our new-visitor page.</p>'
 assert t.count(o)==1
-t=t.replace(o,'Questions before you visit? Give us a call, or start with our New Here page.</p><p style="margin:14px 0 0;line-height:1.75;max-width:52ch;color:#EAEBFA">Want to connect, ask about baptism or membership, or share a prayer request? Fill out a connection card.</p>')
+t=t.replace(o,'Questions before you visit? Give us a call, or start with our new-visitor page.</p><p style="margin:14px 0 0;line-height:1.75;max-width:52ch;color:#EAEBFA">Want to connect, ask about baptism or membership, or share a prayer request? Fill out a connection card.</p>')
 o='<a class="btn solid" href="https://pvbchurch.churchcenter.com/pages/im-new" target="_blank" rel="noopener">I\'m new here'
 assert t.count(o)==1
 t=t.replace(o,'<a class="btn solid" href="'+_CARD+'" target="_blank" rel="noopener">Fill out a connection card <span class="arrow" aria-hidden="true">&rarr;</span></a>\n            <a class="btn" href="https://pvbchurch.churchcenter.com/pages/im-new" target="_blank" rel="noopener">I\'m new here')

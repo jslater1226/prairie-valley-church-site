@@ -101,7 +101,7 @@ content:
         type: string
         required: true
       - name: wednesday_time
-        label: Wednesday night time (for example, 6:00–7:30 PM)
+        label: Wednesday night class time (for example, 6:30–7:30 PM)
         type: string
         required: true
       - name: monday_time
