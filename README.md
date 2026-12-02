@@ -1,6 +1,6 @@
 # Prairie Valley Church website
 
-Static site for prairievalleychurch.com. Hosted on Netlify, which publishes the `dist/` folder.
+Static site for pvbchurch.org. Hosted on GitHub Pages, which publishes the `dist/` folder from `main`. Visits and link taps are counted with GoatCounter (dashboard: pvchurch.goatcounter.com).
 
 - `dist/` is the finished site. This is what visitors see.
 - `build/` holds the source. Run `cd build && python3 make.py` (needs Pillow and Playwright/Chrome only for previews) to rebuild `dist/`.

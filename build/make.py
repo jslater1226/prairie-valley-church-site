@@ -154,6 +154,26 @@ document.getElementById("nb-yes").addEventListener("click",function(){var pp=bar
     _fb='<div class="wrap foot-bottom">'
     assert prod.count(_fb)==1
     prod=prod.replace(_fb,_nf+_fb,1)
+# ---- GoatCounter analytics (cookieless; dashboard at https://pvchurch.goatcounter.com) ----
+# Added to the shared head, so the Grow page (derived from this page) inherits it. Link taps are counted as "events" via data-goatcounter-click.
+assert prod.count('</head>')==1
+prod=prod.replace('</head>','<script data-goatcounter="https://pvchurch.goatcounter.com/count"\n        async src="//gc.zgo.at/count.js"></script>\n</head>',1)
+_GC=[('zeffy.com','give'),('youtube.com/@prairievalleybaptistchurch9414/streams','watch-live'),('open.spotify.com','listen-spotify'),
+     ('google.com/maps','directions'),('churchcenter.com/calendar','calendar'),('churchcenter.com/pages/im-new','im-new'),
+     ('facebook.com','social-facebook'),('instagram.com','social-instagram'),('tiktok.com','social-tiktok'),('youtube.com','social-youtube'),('tel:','call-church')]
+def _gc_tag(m):
+    tag=m.group(0); href=re.search(r'href="([^"]*)"',tag)
+    if not href or 'data-goatcounter-click' in tag: return tag
+    h=href.group(1); name=None
+    s=re.search(r'churchcenter\.com/channels/\d+/series/(\d+)',h); f=re.search(r'churchcenter\.com/people/forms/(\d+)',h)
+    if s: name='series-'+s.group(1)
+    elif f: name='form-'+f.group(1)
+    elif h.lower().endswith('.pdf'): name='newsletter-pdf'
+    else:
+        for k,v in _GC:
+            if k in h: name=v; break
+    return tag if not name else tag[:-1]+' data-goatcounter-click="click-%s">'%name
+prod=re.sub(r'<a\s[^>]*href="[^"]*"[^>]*>',_gc_tag,prod)
 # ---- install nudge (browser only; return visitors; Android/desktop use the install event, iPhone gets instructions) ----
 _inst='''<div id="install-bar" role="dialog" aria-label="Install the Prairie Valley app" hidden><p id="ib-text">Install the Prairie Valley app for quick access?</p><div><button type="button" id="ib-yes">Install</button><button type="button" id="ib-no">Not now</button></div></div>
 <style>#install-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:145;background:#fff;color:#02027D;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:520px;margin:0 auto;}#install-bar[hidden]{display:none;}#install-bar p{margin:0;font-weight:700;}#install-bar div{display:flex;gap:8px;}#install-bar button{font:inherit;font-weight:700;border-radius:999px;padding:10px 18px;cursor:pointer;border:2px solid #02027D;}#ib-yes{background:#02027D;color:#fff;}#ib-no{background:#fff;color:#02027D;}#install-bar button[hidden]{display:none;}@media (max-width:760px){#install-bar{bottom:calc(72px + env(safe-area-inset-bottom));}}</style>
