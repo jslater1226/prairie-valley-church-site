@@ -431,4 +431,8 @@ for _o,_n in (('<a href="#give" class="give-link">Give</a>','<a href="'+_GIVE+'"
               ('<a href="#give">Give</a>\n  <div class="m-social"','<a href="'+_GIVE+'" target="_blank" rel="noopener">Give</a>\n  <div class="m-social"')):
     assert t.count(_o)==1,_o
     t=t.replace(_o,_n)
+# footer Give link too
+_fo='<a class="flink" href="#give">Give</a>'
+assert t.count(_fo)==1
+t=t.replace(_fo,'<a class="flink" href="'+_GIVE+'" target="_blank" rel="noopener">Give</a>')
 t=t.replace('</style>','nav.links a{white-space:nowrap;}\n@media (min-width:961px) and (max-width:1100px){nav.links{gap:0;}nav.links a{padding-inline:8px;}nav.links a::after{left:8px;right:8px;}}\n</style>',1)
