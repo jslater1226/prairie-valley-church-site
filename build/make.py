@@ -190,9 +190,32 @@ window.addEventListener("appinstalled",function(){bar.hidden=true;});}catch(e){}
 assert prod.count('</body>')==1
 prod=prod.replace('</body>',_inst+'</body>',1)
 open('dist/index.html','w',encoding='utf-8').write(prod)
+# --- Grow page refresh (Dec 2026, Frontend Design pass; Josh approved for /grow/ only, home page not yet) ---
+# Real photo color, no dash before kickers, no arrows on links/buttons, thin navy rule under titles,
+# solid navy "Your step this week", large unboxed featured quote.
+_GROW_REFRESH_CSS="""<style id="pvc-refresh-grow">
+.wide-photo::after,.photo-row figure .ph::after{display:none;}
+.wide-photo img,.photo-row figure .ph img{filter:none;}
+.hero-tint{background:linear-gradient(90deg,rgba(2,2,125,.95) 0%,rgba(2,2,125,.88) 36%,rgba(2,2,125,.42) 72%,rgba(2,2,125,.18) 100%);}
+@media (max-width:760px){.hero-tint{background:linear-gradient(180deg,rgba(2,2,125,.9) 0%,rgba(2,2,125,.8) 100%);}}
+.kicker::before{display:none;}
+h2::after{width:100%;height:1px;border-radius:0;margin-top:18px;opacity:.9;}
+.btn:hover{transform:none;box-shadow:none;}
+.wk-step{background:var(--navy);border-left:0;border-radius:8px;color:var(--white);padding:24px 26px;}
+.wk-step .kicker{color:var(--navy-tint);}
+.wk-step p{color:var(--white);font-size:1.3rem;}
+.q-feature{background:none;border-left:0;border-radius:0;padding:10px 0 28px;border-bottom:1px solid var(--navy);}
+.q-feature p{font-size:clamp(1.6rem,3.4vw,2.5rem);line-height:1.3;font-style:italic;max-width:30ch;}
+.q-card{border-radius:8px;}
+.nl-latest{border-radius:8px;}
+</style>"""
+def _grow_refresh(p):
+    assert p.count('</head>')==1
+    p=p.replace('</head>',_GROW_REFRESH_CSS+'</head>',1)
+    return p.replace(' <span class="arrow" aria-hidden="true">&rarr;</span>','').replace('<span class="arrow" aria-hidden="true">&rarr;</span>','')
 if _HAS_GROW:
     os.makedirs('dist/grow',exist_ok=True)
-    open('dist/grow/index.html','w',encoding='utf-8').write(grow.page(prod,_G,DOM))
+    open('dist/grow/index.html','w',encoding='utf-8').write(_grow_refresh(grow.page(prod,_G,DOM)))
 open('dist/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n'%DOM)
 open('dist/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/</loc><lastmod>2026-11-23</lastmod></url>%s</urlset>\n'%(DOM,('<url><loc>%s/grow/</loc></url>'%DOM) if _HAS_GROW else ''))
 open('dist/_headers','w').write('/assets/*\n  Cache-Control: public, max-age=86400\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n')
