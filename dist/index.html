@@ -295,6 +295,14 @@ html.is-app .quickbar .qb-app{display:block;border-left:0;}
 .q-meta{font-size:.95rem;opacity:.8;}
 .day-quote[hidden],.wk-quote[hidden]{display:none;}
 .day-quote figcaption{margin-top:10px;}
+.dev-body .day-quote{margin:6px 0 18px;}
+.day-quote.has-clip{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;}
+.day-quote.has-clip[hidden]{display:none;}
+.dq-clip .q-meta{margin:8px 0 0;text-align:center;}
+.day-quote.has-clip .dq-text p{font-size:1.3rem;line-height:1.4;}@media (max-width:760px){.day-quote.has-clip .dq-text p{font-size:1.12rem;}.dev-body .day-quote{padding:18px;}}
+.dq-frame{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--navy);}
+.dq-frame video,.dq-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;}
+@media (max-width:760px){.day-quote.has-clip{grid-template-columns:1fr;}.dq-clip{max-width:240px;margin:0 auto;}}
 .q-link{display:inline-block;margin-top:12px;font-weight:700;color:var(--navy);}
 .q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:28px;}
 .q-card{margin:0;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--white);}
@@ -321,6 +329,15 @@ html.is-app .quickbar .qb-app{display:block;border-left:0;}
 .dev-body{padding:4px 20px 18px;max-width:68ch;}
 .dev-q,.dev-pray{margin-top:14px;}
 .wk-archive{margin-top:36px;}
+.wk-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);}
+.wk-list li{border-bottom:1px solid var(--line);}
+.wk-list a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding:16px 4px;color:inherit;text-decoration:none;}
+.wk-list a strong{color:var(--navy);font-size:1.05rem;}
+.wk-list a:hover strong{text-decoration:underline;}
+.wk-all{margin-top:14px;}
+.wk-back{margin:0 0 18px;display:flex;gap:18px;flex-wrap:wrap;}
+.wk-back .q-link,.wk-all .q-link{margin-top:0;}
+.wk-nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;}
 .ladder{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;counter-reset:l;}
 .ladder li{counter-increment:l;}
 .ladder a{display:block;height:100%;padding:20px 22px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;}

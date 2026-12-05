@@ -74,21 +74,35 @@ def _day_iso(w, i):
     except Exception:
         return ''
 
-def _week_html(w, current):
+def _clip_html(url):
+    """A day's sermon clip: an .mp4 link (the web copies on Cloudflare R2, each with a same-name .jpg poster) or a YouTube Shorts link (embedded, privacy-enhanced)."""
+    url = str(url or '').strip()
+    if not url:
+        return ''
+    if url.lower().endswith('.mp4'):
+        poster = re.sub(r'\.mp4$', '.jpg', url, flags=re.I) if url.startswith('https://') else ''
+        player = '<video controls playsinline preload="none"%s src="%s"></video>' % (' poster="%s"' % _e(poster) if poster else '', _e(url))
+    else:
+        m = re.search(r'(?:shorts/|youtu\.be/|[?&]v=|embed/)([A-Za-z0-9_-]{11})', url)
+        if not m:
+            print('WARNING: clip link not understood, skipped: %s' % url)
+            return ''
+        player = '<iframe src="https://www.youtube-nocookie.com/embed/%s?rel=0" title="Sermon clip" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' % m.group(1)
+    return '<div class="dq-clip"><div class="dq-frame">%s</div><p class="q-meta">Hear it in the sermon</p></div>' % player
+
+def _week_meta(w):
+    return ' &middot; '.join(x for x in [_e(w.get('passage')), _e(_fmt(w['date'])) if w.get('date') else ''] if x)
+
+def _week_html(w, current, head=True):
     wid = 'week-%s' % str(w.get('date') or '').strip()
     title = _e(w.get('sermon') or 'This week')
-    meta = ' &middot; '.join(x for x in [_e(w.get('passage')), _e(_fmt(w['date'])) if w.get('date') else ''] if x)
     s = ['<article class="wk" id="%s">' % wid,
-         '<div class="wk-head"><h3>%s</h3><p class="q-meta">%s</p>%s</div>' % (title, meta, _link(w.get('watch_url'), 'Watch the sermon'))]
+         ('<div class="wk-head"><h3>%s</h3><p class="q-meta">%s</p>%s</div>' % (title, _week_meta(w), _link(w.get('watch_url'), 'Watch the sermon'))) if head
+         else '<div class="wk-head">%s</div>' % _link(w.get('watch_url'), 'Watch the sermon')]
     if w.get('step'):
         s.append('<div class="wk-step"><div class="kicker">Your step this week</div><p>%s</p></div>' % _e(w['step']))
     if w.get('quote'):
         s.append('<figure class="q-card wk-quote wk-quote-default"><blockquote><p>&ldquo;%s&rdquo;</p></blockquote></figure>' % _e(_strip_quotes(w['quote'])))
-    for i, dv in enumerate(w.get('devotionals') or []):
-        if str(dv.get('quote') or '').strip():
-            iso = _day_iso(w, i)
-            s.append('<figure class="q-card wk-quote day-quote" data-for="%s" hidden><blockquote><p>&ldquo;%s&rdquo;</p></blockquote><figcaption class="q-meta">%s: %s</figcaption></figure>' % (
-                     _e('d-' + (iso or 'x%d' % i)), _e(_strip_quotes(dv['quote'])), _e(dv.get('day')), _e(dv.get('title'))))
     refs = [r.strip() for r in str(w.get('reflection_scripture') or '').split(';') if r.strip()]
     if refs:
         s.append('<p class="wk-refs"><strong>Read this week:</strong> %s</p>' % '; '.join(_e(r) for r in refs))
@@ -98,9 +112,14 @@ def _week_html(w, current):
         for i, dv in enumerate(devs):
             iso = _day_iso(w, i)
             did = 'd-' + (iso or 'x%d' % i)
-            s.append('<details class="dev" id="%s" data-date="%s"><summary><span class="dev-day">%s</span> <span class="dev-title">%s</span></summary><div class="dev-body">'
+            dq = ''
+            if str(dv.get('quote') or '').strip():
+                clip = _clip_html(dv.get('clip'))
+                dq = '<figure class="q-card wk-quote day-quote%s" data-for="%s"><div class="dq-text"><blockquote><p>&ldquo;%s&rdquo;</p></blockquote></div>%s</figure>' % (
+                     ' has-clip' if clip else '', _e(did), _e(_strip_quotes(dv['quote'])), clip)
+            s.append('<details class="dev" id="%s" data-date="%s"><summary><span class="dev-day">%s</span> <span class="dev-title">%s</span></summary><div class="dev-body">%s'
                      '<p class="dev-ref"><strong>%s</strong> %s</p>%s<p class="dev-q"><strong>Today&rsquo;s question.</strong> %s</p><p class="dev-pray"><strong>Prayer.</strong> %s</p></div></details>' % (
-                     _e(did), _e(iso), _e(dv.get('day')), _e(dv.get('title')), _e(dv.get('scripture')), _e(dv.get('scripture_text')),
+                     _e(did), _e(iso), _e(dv.get('day')), _e(dv.get('title')), dq, _e(dv.get('scripture')), _e(dv.get('scripture_text')),
                      _paras(dv.get('reflection')), _e(dv.get('question')), _e(dv.get('prayer'))))
         s.append('</div>')
     qs = [q for q in (w.get('questions') or []) if str(q).strip()]
@@ -110,15 +129,54 @@ def _week_html(w, current):
     s.append('</article>')
     return ''.join(s)
 
+PAST_ON_MAIN = 4
+
+def week_slug(w):
+    d = str(w.get('date') or '').strip()
+    return d if re.match(r'^\d{4}-\d{2}-\d{2}$', d) else ''
+
+def past_weeks(g):
+    """Every week after the current one that can have its own page, newest first."""
+    return [w for w in g['weeks'][1:] if week_slug(w)]
+
+def _week_list(ws):
+    return '<ul class="wk-list">' + ''.join(
+        '<li><a href="grow/%s/"><strong>%s</strong><span class="q-meta">%s</span></a></li>' % (
+            week_slug(w), _e(w.get('sermon') or 'Past week'), _week_meta(w)) for w in ws) + '</ul>'
+
 def _weeks_html(g):
     ws = g['weeks']
     if not ws: return ''
     out = ['<section id="week"><div class="wrap"><div class="section-head reveal"><span class="kicker">This week</span><h2>Grow this week</h2></div>', _week_html(ws[0], True)]
-    old = ws[1:9]
+    old = past_weeks(g)
     if old:
-        out.append('<div class="wk-archive"><h3>Past weeks</h3>' + ''.join('<details class="dev wk-old"><summary><span class="dev-title">%s</span> <span class="dev-day">%s</span></summary>%s</details>' % (_e(w.get('sermon') or 'Past week'), _e(_fmt(w.get('date'))), _week_html(w, False)) for w in old) + '</div>')
+        out.append('<div class="wk-archive"><h3>Past weeks</h3>%s%s</div>' % (
+            _week_list(old[:PAST_ON_MAIN]),
+            '<p class="wk-all"><a class="q-link" href="grow/weeks/">All past weeks (%d)</a></p>' % len(old)))
     out.append('</div></section>')
     return ''.join(out)
+
+def week_main(g, w):
+    """A past week on its own page."""
+    old = past_weeks(g)
+    i = old.index(w)
+    newer = old[i - 1] if i > 0 else None
+    older = old[i + 1] if i + 1 < len(old) else None
+    nav = []
+    if newer: nav.append('<a class="q-link" href="grow/%s/">&larr; %s</a>' % (week_slug(newer), _e(newer.get('sermon') or 'Newer week')))
+    else: nav.append('<a class="q-link" href="grow/">&larr; This week</a>')
+    if older: nav.append('<a class="q-link" href="grow/%s/">%s &rarr;</a>' % (week_slug(older), _e(older.get('sermon') or 'Older week')))
+    return ('<main id="main"><div class="hero grow-hero"><div class="wrap hero-inner"><span class="kicker" style="color:var(--navy-tint)">Grow &middot; Past week</span>'
+            '<h1>%s</h1><p class="lead">%s</p></div></div>'
+            '<section id="week"><div class="wrap"><p class="wk-back"><a class="q-link" href="grow/">Back to this week</a> &nbsp; <a class="q-link" href="grow/weeks/">All past weeks</a></p>%s'
+            '<nav class="wk-nav" aria-label="More weeks">%s</nav></div></section></main>') % (
+            _e(w.get('sermon') or 'Past week'), _week_meta(w), _week_html(w, False, head=False), ''.join(nav))
+
+def weeks_main(g):
+    """The list of every past week."""
+    return ('<main id="main"><div class="hero grow-hero"><div class="wrap hero-inner"><span class="kicker" style="color:var(--navy-tint)">Grow</span>'
+            '<h1>All past weeks</h1><p class="lead">Each week\'s step, five devotionals and discussion questions, newest first.</p></div></div>'
+            '<section id="week"><div class="wrap"><p class="wk-back"><a class="q-link" href="grow/">Back to this week</a></p>%s</div></section></main>') % _week_list(past_weeks(g))
 
 LADDER = [('Worship with us', 'Sundays at 10:45 AM. Come as you are and sit with someone new.', '#visit'),
           ('Open the Bible with others', 'Wednesday night Bible study, kids and students, and groups.', '#ministries'),
@@ -181,8 +239,9 @@ def main_html(g):
 JS = """<script>(function(){try{var d=document.querySelectorAll('.wk-devs .dev');if(!d.length)return;var h=(location.hash||'').slice(1),t=new Date(),iso=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2),hit=null;
 for(var i=0;i<d.length;i++){if(d[i].id===h)hit=d[i];}if(!hit){for(var j=0;j<d.length;j++){if(d[j].getAttribute('data-date')===iso)hit=d[j];}}
 for(var k=0;k<d.length;k++){d[k].open=(d[k]===hit);}if(hit&&h===hit.id){setTimeout(function(){hit.scrollIntoView();},50);}
-function sync(art,pick){var def=art.querySelector('.wk-quote-default'),figs=art.querySelectorAll('.day-quote'),op=(pick&&pick.open)?pick:art.querySelector('.wk-devs .dev[open]'),tg=null,n;for(n=0;n<figs.length;n++){figs[n].hidden=true;if(op&&figs[n].getAttribute('data-for')===op.id)tg=figs[n];}if(tg){tg.hidden=false;if(def)def.hidden=true;}else if(def){def.hidden=false;}}
-var arts=document.querySelectorAll('.wk');for(var a=0;a<arts.length;a++){(function(art){if(!art.querySelector('.day-quote'))return;sync(art);var dd=art.querySelectorAll('.wk-devs .dev');for(var z=0;z<dd.length;z++){dd[z].addEventListener('toggle',function(){sync(art,this);});}})(arts[a]);}}catch(e){}})();</script>"""
+function sync(art,pick){var def=art.querySelector('.wk-quote-default'),figs=art.querySelectorAll('.day-quote'),op=(pick&&pick.open)?pick:art.querySelector('.wk-devs .dev[open]'),tg=null,n;for(n=0;n<figs.length;n++){figs[n].hidden=true;if(op&&figs[n].getAttribute('data-for')===op.id)tg=figs[n];}if(tg){tg.hidden=false;}if(def){def.hidden=false;}}
+var arts=document.querySelectorAll('.wk');for(var a=0;a<arts.length;a++){(function(art){if(!art.querySelector('.day-quote'))return;sync(art);var dd=art.querySelectorAll('.wk-devs .dev');for(var z=0;z<dd.length;z++){dd[z].addEventListener('toggle',function(){sync(art,this);});}})(arts[a]);}}catch(e){}})();
+(function(){try{var L=document.querySelectorAll('.wk-devs');for(var a=0;a<L.length;a++){(function(list){var dd=list.querySelectorAll('.dev');for(var i=0;i<dd.length;i++){dd[i].addEventListener('toggle',function(){if(!this.open)return;var me=this;for(var j=0;j<dd.length;j++){if(dd[j]!==me&&dd[j].open)dd[j].open=false;}requestAnimationFrame(function(){var hd=document.querySelector('header'),off=(hd?hd.getBoundingClientRect().height:0)+16,top=me.getBoundingClientRect().top;if(top<off||top>window.innerHeight*0.6){window.scrollBy(0,top-off);}});});}})(L[a]);}}catch(e){}})();</script>"""
 
 CSS = '''
 .grow-hero{min-height:0;padding-block:150px 64px;}
@@ -194,6 +253,14 @@ CSS = '''
 .q-meta{font-size:.95rem;opacity:.8;}
 .day-quote[hidden],.wk-quote[hidden]{display:none;}
 .day-quote figcaption{margin-top:10px;}
+.dev-body .day-quote{margin:6px 0 18px;}
+.day-quote.has-clip{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;}
+.day-quote.has-clip[hidden]{display:none;}
+.dq-clip .q-meta{margin:8px 0 0;text-align:center;}
+.day-quote.has-clip .dq-text p{font-size:1.3rem;line-height:1.4;}@media (max-width:760px){.day-quote.has-clip .dq-text p{font-size:1.12rem;}.dev-body .day-quote{padding:18px;}}
+.dq-frame{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--navy);}
+.dq-frame video,.dq-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;}
+@media (max-width:760px){.day-quote.has-clip{grid-template-columns:1fr;}.dq-clip{max-width:240px;margin:0 auto;}}
 .q-link{display:inline-block;margin-top:12px;font-weight:700;color:var(--navy);}
 .q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:28px;}
 .q-card{margin:0;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--white);}
@@ -220,6 +287,15 @@ CSS = '''
 .dev-body{padding:4px 20px 18px;max-width:68ch;}
 .dev-q,.dev-pray{margin-top:14px;}
 .wk-archive{margin-top:36px;}
+.wk-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);}
+.wk-list li{border-bottom:1px solid var(--line);}
+.wk-list a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding:16px 4px;color:inherit;text-decoration:none;}
+.wk-list a strong{color:var(--navy);font-size:1.05rem;}
+.wk-list a:hover strong{text-decoration:underline;}
+.wk-all{margin-top:14px;}
+.wk-back{margin:0 0 18px;display:flex;gap:18px;flex-wrap:wrap;}
+.wk-back .q-link,.wk-all .q-link{margin-top:0;}
+.wk-nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;}
 .ladder{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;counter-reset:l;}
 .ladder li{counter-increment:l;}
 .ladder a{display:block;height:100%;padding:20px 22px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;}
@@ -229,17 +305,29 @@ CSS = '''
 @media (max-width:760px){.wk{padding:22px 18px;}.q-feature{padding:24px 22px;}.nl-latest{padding:24px 22px;}}
 '''
 
-def page(prod, g, DOM):
-    """Derive the Grow page from the finished home page so header, footer, styles and scripts are shared."""
+def _wrap(prod, main, depth, path, title, desc, js):
     a = prod.index('<main id="main">'); b = prod.index('</main>') + len('</main>')
-    p = prod[:a] + main_html(g) + prod[b:]
-    p = p.replace('<head>', '<head>\n<base href="../">', 1)
-    if g['weeks']: p = p.replace('</body>', JS + '</body>', 1)
-    desc = 'Quotes from recent sermons, the monthly newsletter, and next steps for growing in Christ at Prairie Valley Church in Campbell, Texas.'
-    p = re.sub(r'<title>.*?</title>', '<title>Grow in Christ | Prairie Valley Church</title>', p, count=1, flags=re.S)
+    p = prod[:a] + main + prod[b:]
+    p = p.replace('<head>', '<head>\n<base href="%s">' % ('../' * depth), 1)
+    if js: p = p.replace('</body>', JS + '</body>', 1)
+    p = re.sub(r'<title>.*?</title>', '<title>%s</title>' % title, p, count=1, flags=re.S)
     p = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % desc, p, count=1)
-    p = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s/grow/">' % DOM, p, count=1)
-    p = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s/grow/">' % DOM, p, count=1)
-    p = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="Grow in Christ | Prairie Valley Church">', p, count=1)
+    p = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % path, p, count=1)
+    p = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % path, p, count=1)
+    p = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % title, p, count=1)
     p = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="%s">' % desc, p, count=1)
     return p
+
+def page(prod, g, DOM):
+    """Derive the Grow page from the finished home page so header, footer, styles and scripts are shared."""
+    desc = 'Quotes from recent sermons, the monthly newsletter, and next steps for growing in Christ at Prairie Valley Church in Campbell, Texas.'
+    return _wrap(prod, main_html(g), 1, '%s/grow/' % DOM, 'Grow in Christ | Prairie Valley Church', desc, bool(g['weeks']))
+
+def week_page(prod, g, w, DOM):
+    t = '%s | Grow | Prairie Valley Church' % _e(w.get('sermon') or 'Past week')
+    desc = _e('A step to take, five short devotionals and discussion questions from "%s" (%s) at Prairie Valley Church in Campbell, Texas.' % (w.get('sermon') or '', w.get('passage') or ''))
+    return _wrap(prod, week_main(g, w), 2, '%s/grow/%s/' % (DOM, week_slug(w)), t, desc, True)
+
+def weeks_page(prod, g, DOM):
+    desc = 'Every past week of devotionals, steps and discussion questions from Prairie Valley Church sermons.'
+    return _wrap(prod, weeks_main(g), 2, '%s/grow/weeks/' % DOM, 'All Past Weeks | Grow in Christ | Prairie Valley Church', desc, False)

@@ -216,8 +216,16 @@ def _grow_refresh(p):
 if _HAS_GROW:
     os.makedirs('dist/grow',exist_ok=True)
     open('dist/grow/index.html','w',encoding='utf-8').write(_grow_refresh(grow.page(prod,_G,DOM)))
+    _PAST=grow.past_weeks(_G)
+    for _w in _PAST:
+        os.makedirs('dist/grow/%s'%grow.week_slug(_w),exist_ok=True)
+        open('dist/grow/%s/index.html'%grow.week_slug(_w),'w',encoding='utf-8').write(_grow_refresh(grow.week_page(prod,_G,_w,DOM)))
+    if _PAST:
+        os.makedirs('dist/grow/weeks',exist_ok=True)
+        open('dist/grow/weeks/index.html','w',encoding='utf-8').write(_grow_refresh(grow.weeks_page(prod,_G,DOM)))
+_GROW_URLS=(['grow/']+['grow/%s/'%grow.week_slug(w) for w in grow.past_weeks(_G)]+(['grow/weeks/'] if grow.past_weeks(_G) else [])) if _HAS_GROW else []
 open('dist/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n'%DOM)
-open('dist/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/</loc><lastmod>2026-11-23</lastmod></url>%s</urlset>\n'%(DOM,('<url><loc>%s/grow/</loc></url>'%DOM) if _HAS_GROW else ''))
+open('dist/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/</loc><lastmod>2026-11-23</lastmod></url>%s</urlset>\n'%(DOM,''.join('<url><loc>%s/%s</loc></url>'%(DOM,u) for u in _GROW_URLS)))
 open('dist/_headers','w').write('/assets/*\n  Cache-Control: public, max-age=86400\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n')
 open('dist/404.html','w',encoding='utf-8').write('''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Prairie Valley Church</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/favicon-64.png"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#02027D;color:#fff;font-family:Calibri,Candara,Arial,sans-serif;text-align:center;padding:24px}img{width:84px;height:84px;margin-bottom:20px}h1{font-family:Georgia,serif;font-size:2.2rem;margin:0 0 12px}p{margin:0 0 28px;font-size:1.1rem;color:#C0C4EE}a{display:inline-block;background:#fff;color:#02027D;font-weight:700;padding:14px 30px;border-radius:999px;text-decoration:none}</style></head><body><main><img src="/assets/logo.png" alt=""><h1>We couldn't find that page</h1><p>It may have moved. Sundays at 10:45 AM, though, you'll find us right where we always are.</p><a href="/">Back to the home page</a></main></body></html>''')
 _p='dist/404.html'; _404=open(_p,encoding='utf-8').read().replace('10:45 AM',CFG['SUN_TIME']); open(_p,'w',encoding='utf-8').write(_404)
