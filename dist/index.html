@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="image" href="assets/hero.jpg" fetchpriority="high">
 <title>Prairie Valley Church | Campbell, TX | Sundays 10:45 AM</title>
 <meta name="theme-color" content="#02027D">
 <link rel="canonical" href="https://pvbchurch.org/">
@@ -202,6 +203,16 @@
 @media (max-width:480px){.hero h1{font-size:2.3rem;line-height:1.08;}}
 .player{position:relative;aspect-ratio:16/9;max-width:960px;margin:0 auto 40px;border-radius:14px;overflow:hidden;background:var(--navy);}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.yt-facade{position:absolute;inset:0;display:block;color:var(--white);}
+.yt-facade img{width:100%;height:100%;object-fit:cover;}
+.yt-facade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,2,125,.15) 0%,rgba(2,2,125,.55) 100%);}
+.yt-play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--white);box-shadow:0 8px 30px rgba(2,2,90,.35);transition:transform .2s ease;}
+.yt-play::after{content:"";position:absolute;left:34px;top:27px;border-style:solid;border-width:15px 0 15px 24px;border-color:transparent transparent transparent var(--navy);}
+.yt-facade:hover .yt-play{transform:scale(1.06);}
+.yt-label{position:absolute;left:24px;bottom:20px;font-weight:700;font-size:1.05rem;text-shadow:0 1px 8px rgba(0,0,0,.4);}
+.yt-facade:focus-visible{outline:3px solid #7C83FF;outline-offset:3px;}
+@media (max-width:600px){.yt-play{width:64px;height:64px;margin:-32px 0 0 -32px;}.yt-play::after{left:26px;top:20px;border-width:12px 0 12px 19px;}.yt-label{left:16px;bottom:12px;font-size:.95rem;}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.yt-play{transition:none;}}
 .series-badge .btn.solid{background:var(--white);color:var(--navy);border-color:var(--white);}
 .btn.sm{padding:10px 20px;font-size:.92rem;}
 .series-links{display:flex;flex-wrap:wrap;gap:10px;}
@@ -274,7 +285,11 @@ html.is-app .quickbar .qb-app{display:block;border-left:0;}
   .quickbar a:first-child{border-left:0;}
   .quickbar a:active{background:rgba(255,255,255,.14);}
   body.menu-open .quickbar{display:none;}
-  .min-row[role=button],.ev-row[role=button],.acc-toggle{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .min-row,.ev-row,.acc-toggle{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .row-btn{all:unset;cursor:pointer;}
+  .min-row h3:has(.row-btn),.ev-title:has(.row-btn){display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+  .min-row h3:has(.row-btn)::after,.ev-title:has(.row-btn)::after{float:none;flex:none;}
+  .row-btn:focus-visible{outline:3px solid #7C83FF;outline-offset:3px;border-radius:4px;}
   .min-row h3::after,.ev-title::after,.acc-toggle::after{content:"\25BE";float:right;color:var(--navy);margin-left:12px;transition:transform .2s ease;}
   .acc-toggle::after{content:"\25BE";}
   .min-row.open h3::after,.ev-row.open .ev-title::after,.acc-toggle.open::after{transform:rotate(180deg);}
@@ -531,7 +546,8 @@ header.scrolled{box-shadow:0 4px 24px -12px rgba(2,2,125,.18);}
         <h2>Straight from the Bible, week by week</h2>
         <p>Most of our preaching goes straight through a book of the Bible, with an occasional topical series. Either way, Scripture sets the agenda, not us.</p>
       </div>
-      <div class="player reveal"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULVtAlXwpJFOncL7ZqwHyEeQg" title="Latest Prairie Valley Church services on YouTube" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="player reveal"><a class="yt-facade" href="https://www.youtube.com/playlist?list=UULVtAlXwpJFOncL7ZqwHyEeQg" target="_blank" rel="noopener" data-src="https://www.youtube-nocookie.com/embed/videoseries?list=UULVtAlXwpJFOncL7ZqwHyEeQg&amp;autoplay=1" data-goatcounter-click="click-social-youtube"><img src="assets/worship.jpg" alt="" width="1500" height="844" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"></span><span class="yt-label">Play the latest service</span></a></div>
+<script>document.querySelectorAll('.yt-facade').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var f=document.createElement('iframe');f.src=a.getAttribute('data-src');f.title='Latest Prairie Valley Church services on YouTube';f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';a.replaceWith(f);f.focus();});});</script>
       <div class="series-feature reveal">
         <div class="series-badge">
           <span class="kicker" style="color:var(--navy-tint)">Latest service</span>
@@ -750,19 +766,23 @@ document.getElementById("nb-yes").addEventListener("click",function(){var pp=bar
       el.addEventListener('click', function(ev){ if(!mq.matches) return; if(ev.target.closest && ev.target.closest('a')) return; toggle(); });
       el.addEventListener('keydown', function(ev){ if(!mq.matches) return; if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); toggle(); } });
     }
+    // Phone event and ministry rows: a real <button> in each title opens the row (modern-web-guidance: native buttons, no role=button divs).
+    function rowToggle(r){ var o = r.classList.toggle('open'); var b = r.querySelector('.row-btn'); if(b) b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    function rowClick(sel){ return function(ev){ if(!mq.matches) return; var r = ev.target.closest(sel); if(!r || ev.target.closest('a')) return; rowToggle(r); }; }
     var mnl = document.getElementById('minList');
-    if(mnl){
-      mnl.addEventListener('click', function(ev){ if(!mq.matches) return; var r = ev.target.closest('.min-row'); if(!r) return; var o = r.classList.toggle('open'); r.setAttribute('aria-expanded', o ? 'true' : 'false'); });
-      mnl.addEventListener('keydown', function(ev){ if(!mq.matches) return; var r = ev.target.closest && ev.target.closest('.min-row'); if(!r) return; if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); var o = r.classList.toggle('open'); r.setAttribute('aria-expanded', o ? 'true' : 'false'); } });
-    }
+    if(mnl){ mnl.addEventListener('click', rowClick('.min-row')); }
     var evl = document.getElementById('evList');
-    if(evl){
-      evl.addEventListener('click', function(ev){ if(!mq.matches) return; var r = ev.target.closest('.ev-row'); if(!r || ev.target.closest('a')) return; var o = r.classList.toggle('open'); r.setAttribute('aria-expanded', o ? 'true' : 'false'); });
-      evl.addEventListener('keydown', function(ev){ if(!mq.matches) return; var r = ev.target.closest && ev.target.closest('.ev-row'); if(!r) return; if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); var o = r.classList.toggle('open'); r.setAttribute('aria-expanded', o ? 'true' : 'false'); } });
+    if(evl){ evl.addEventListener('click', rowClick('.ev-row')); }
+    function rowBtn(r, on){
+      var title = r.querySelector('.ev-title, h3'); if(!title) return;
+      var b = title.querySelector('.row-btn');
+      if(on && !b){ b = document.createElement('button'); b.type = 'button'; b.className = 'row-btn'; while(title.firstChild){ b.appendChild(title.firstChild); } title.appendChild(b); }
+      if(on){ b.setAttribute('aria-expanded', r.classList.contains('open') ? 'true' : 'false'); }
+      if(!on && b){ while(b.firstChild){ title.insertBefore(b.firstChild, b); } b.remove(); }
     }
     var eld = document.querySelector('.elder-panel');
     if(eld && eld.previousElementSibling){ var k = eld.previousElementSibling; k.classList.add('acc-toggle'); reg(k, eld); }
-    function apply(){ var all = items.slice(); document.querySelectorAll('#evList .ev-row').forEach(function(r){ all.push(r); }); document.querySelectorAll('#minList .min-row').forEach(function(r){ all.push(r); }); all.forEach(function(el){ if(mq.matches){ el.setAttribute('role','button'); el.setAttribute('tabindex','0'); if(!el.hasAttribute('aria-expanded')) el.setAttribute('aria-expanded','false'); } else { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('aria-expanded'); } }); }
+    function apply(){ items.forEach(function(el){ if(mq.matches){ el.setAttribute('role','button'); el.setAttribute('tabindex','0'); if(!el.hasAttribute('aria-expanded')) el.setAttribute('aria-expanded','false'); } else { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('aria-expanded'); } }); document.querySelectorAll('#evList .ev-row, #minList .min-row').forEach(function(r){ rowBtn(r, mq.matches); }); }
     window.pvApplyAcc = apply; apply(); if(mq.addEventListener){ mq.addEventListener('change', apply); }
   })();
 

@@ -218,7 +218,10 @@ prod=prod.replace('</head>',_REFRESH_CSS+'</head>',1)
 prod=prod.replace(' <span class="arrow" aria-hidden="true">&rarr;</span>','').replace('<span class="arrow" aria-hidden="true">&rarr;</span>','')
 assert prod.count('</body>')==1
 prod=prod.replace('</body>',_inst+'</body>',1)
-open('dist/index.html','w',encoding='utf-8').write(prod)
+# Home page only: fetch the top photo first (it is a CSS background, so the browser finds it late). Grow pages don't use it.
+_VP='<meta name="viewport" content="width=device-width,initial-scale=1">'
+assert prod.count(_VP)==1
+open('dist/index.html','w',encoding='utf-8').write(prod.replace(_VP,_VP+'\n<link rel="preload" as="image" href="assets/hero.jpg" fetchpriority="high">',1))
 # --- Grow page refresh (Dec 2026, Frontend Design pass; Josh approved for /grow/ only, home page not yet) ---
 # Real photo color, no dash before kickers, no arrows on links/buttons, thin navy rule under titles,
 # solid navy "Your step this week", large unboxed featured quote.
